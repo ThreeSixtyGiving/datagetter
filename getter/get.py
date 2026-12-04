@@ -24,7 +24,6 @@ from libcove.config import LibCoveConfig
 
 import getter.cache as cache
 
-
 # These two lines enable debugging at httplib level (requests->urllib3->http.client)
 # You will see the REQUEST, including HEADERS and DATA, and RESPONSE with HEADERS but without DATA.
 # The only thing missing will be the response.body which is not logged.
@@ -148,9 +147,7 @@ def validate(working_dir, schema_360, data):
         raise ValidationError(validation_errors_count, validation_errors)
 
 
-def convert_spreadsheet_file(
-    working_dir, schema_360, original_file_path, json_file_name, file_type
-):
+def convert_spreadsheet_file(working_dir, schema_360, original_file_path, json_file_name, file_type):
     context = {"file_type": file_type}
 
     lib_cove_config = LibCoveConfig()
@@ -233,9 +230,7 @@ def fetch_and_convert(args, dataset, schema_path, schema_package_path):
             print("Fetching %s" % url)
             res = session.get(
                 url,
-                headers={
-                    "User-Agent": "datagetter (https://github.com/ThreeSixtyGiving/datagetter)"
-                },
+                headers={"User-Agent": "datagetter (https://github.com/ThreeSixtyGiving/datagetter)"},
                 timeout=(30, 120),
             )
             res.raise_for_status()
@@ -245,11 +240,7 @@ def fetch_and_convert(args, dataset, schema_path, schema_package_path):
             if isinstance(e, KeyboardInterrupt):
                 raise
 
-            print(
-                "\n\nDownload {} failed for dataset {}\n".format(
-                    url, dataset["identifier"]
-                )
-            )
+            print("\n\nDownload {} failed for dataset {}\n".format(url, dataset["identifier"]))
             metadata["downloads"] = False
             metadata["error"] = str(e)
 
@@ -274,16 +265,12 @@ def fetch_and_convert(args, dataset, schema_path, schema_package_path):
 
         metadata["file_type"] = file_type
 
-        original_file_path = os.path.join(
-            args.data_dir, "original", f"{dataset['identifier']}.{file_type}"
-        )
+        original_file_path = os.path.join(args.data_dir, "original", f"{dataset['identifier']}.{file_type}")
 
         with open(original_file_path, "wb") as fp:
             fp.write(res.content)
 
-        json_file_name = os.path.join(
-            args.data_dir, "json_all", f"{dataset['identifier']}.json"
-        )
+        json_file_name = os.path.join(args.data_dir, "json_all", f"{dataset['identifier']}.json")
 
         metadata["file_size"] = os.path.getsize(original_file_path)
 
@@ -351,9 +338,7 @@ def fetch_and_convert(args, dataset, schema_path, schema_package_path):
                     data = json.load(fp)
                     validate(working_dir, schema_360, data)
             except ValidationError as e:
-                print(
-                    f"Warning: File {json_file_name} does not conform to 360Giving standard"
-                )
+                print(f"Warning: File {json_file_name} does not conform to 360Giving standard")
                 # Non-standard data breaks tools so get rid of it
                 metadata["json"] = None
                 metadata["valid"] = False
@@ -366,26 +351,20 @@ def fetch_and_convert(args, dataset, schema_path, schema_package_path):
             if metadata["valid"]:
                 os.link(
                     json_file_name,
-                    "{}/json_valid/{}.json".format(
-                        args.data_dir, dataset["identifier"]
-                    ),
+                    "{}/json_valid/{}.json".format(args.data_dir, dataset["identifier"]),
                 )
                 data_valid.append(dataset)
                 if metadata["acceptable_license"]:
                     os.link(
                         json_file_name,
-                        "{}/json_acceptable_license_valid/{}.json".format(
-                            args.data_dir, dataset["identifier"]
-                        ),
+                        "{}/json_acceptable_license_valid/{}.json".format(args.data_dir, dataset["identifier"]),
                     )
                     data_acceptable_license_valid.append(dataset)
 
             if metadata["acceptable_license"]:
                 os.link(
                     json_file_name,
-                    "{}/json_acceptable_license/{}.json".format(
-                        args.data_dir, dataset["identifier"]
-                    ),
+                    "{}/json_acceptable_license/{}.json".format(args.data_dir, dataset["identifier"]),
                 )
                 data_acceptable_license.append(dataset)
 
@@ -417,12 +396,8 @@ def file_cache(url):
 
 def get(args):
     base_url = "https://raw.githubusercontent.com/ThreeSixtyGiving/standard"
-    schema_path = file_cache(
-        f"{base_url}/{args.schema_branch}/schema/360-giving-schema.json"
-    )
-    schema_package_path = file_cache(
-        f"{base_url}/{args.schema_branch}/schema/360-giving-package-schema.json"
-    )
+    schema_path = file_cache(f"{base_url}/{args.schema_branch}/schema/360-giving-schema.json")
+    schema_package_path = file_cache(f"{base_url}/{args.schema_branch}/schema/360-giving-package-schema.json")
 
     try:
         cache.setup_database()
@@ -458,9 +433,7 @@ def get(args):
     if args.limit_downloads:
         data_all = data_all[: args.limit_downloads]
         if args.publisher_prefixes:
-            print(
-                "Warning: Limit applied and publisher prefixes selected, can have one or the other not both."
-            )
+            print("Warning: Limit applied and publisher prefixes selected, can have one or the other not both.")
             exit(1)
 
     with Pool(args.threads) as process_pool:

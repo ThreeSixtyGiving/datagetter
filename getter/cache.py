@@ -16,12 +16,10 @@ def setup_database():
     try:
         con = apsw.Connection(DATABASE_NAME)
         cur = con.cursor()
-        cur.execute(
-            """CREATE TABLE IF NOT EXISTS cache
+        cur.execute("""CREATE TABLE IF NOT EXISTS cache
             (original_file_name TEXT NOT NULL UNIQUE,
             hash TEXT NOT NULL UNIQUE,
-            json_file TEXT NOT NULL UNIQUE);"""
-        )
+            json_file TEXT NOT NULL UNIQUE);""")
         con.close()
     except Exception as e:
         raise DatagetterCacheError(e)

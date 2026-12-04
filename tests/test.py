@@ -84,12 +84,8 @@ def test_expected_output(test_server):
     expected_data_dir = os.path.join(TEST_DATA_DIR, "expected_output")
     fetched_output_dir = os.path.join(TEST_DATA_DIR, "fetched_output")
 
-    fetched_data_all = json.load(
-        open(os.path.join(fetched_output_dir, "data_all.json"))
-    )
-    expected_data_all = json.load(
-        open(os.path.join(expected_data_dir, "data_all.json"))
-    )
+    fetched_data_all = json.load(open(os.path.join(fetched_output_dir, "data_all.json")))
+    expected_data_all = json.load(open(os.path.join(expected_data_dir, "data_all.json")))
 
     def remove_known_differences(item):
         """
